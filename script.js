@@ -739,6 +739,8 @@ function renderOptions(q) {
   });
   const firstOption = chatOptions.querySelector('.option-btn');
   if (firstOption) firstOption.focus({ preventScroll: false });
+  // 選択肢が出ると会話欄が縮むので、もう一度下まで送って質問文を見せる(2026-12-30)
+  chatLog.scrollTop = chatLog.scrollHeight;
 }
 
 let isAnswering = false;
