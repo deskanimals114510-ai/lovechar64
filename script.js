@@ -993,7 +993,8 @@ function cardApplyPastelWash(ctx, x, y, w, h) {
 
 function cardWrapAtSize(ctx, text, maxWidth, weight, family, size) {
   ctx.font = `${weight} ${size}px ${family}`;
-  const hasSpaces = /\s/.test(text);
+  // 日本語の文に空白が混ざっていても1文字ずつ折り返す(空白だけで区切ると右端で切れる、2026-12-30)
+  const hasSpaces = /\s/.test(text) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(text);
   const units = hasSpaces ? text.split(' ') : text.split('');
   const sep = hasSpaces ? ' ' : '';
   const lines = [];
@@ -1180,7 +1181,9 @@ function drawLoveCharCardStory(ctx, img, cat) {
   });
   y += rarityFit.lines.length * rarityStep + 24;
 
-  const blurbFit = cardFitTextMultiline(ctx, cat.blurb, maxTextWidth, '500', "'Zen Maru Gothic', sans-serif", 30, 20, 7);
+  let blurbFit = cardFitTextMultiline(ctx, cat.blurb, maxTextWidth, '500', "'Zen Maru Gothic', sans-serif", 30, 20, 7);
+  // 7行で切れる長い説明だけ、字は小さいまま9行まで使う(2026-12-30)
+  if (blurbFit.lines[6] && blurbFit.lines[6].endsWith('…')) blurbFit = cardFitTextMultiline(ctx, cat.blurb, maxTextWidth, '500', "'Zen Maru Gothic', sans-serif", 20, 20, 9);
   ctx.fillStyle = CARD_PAL.text;
   ctx.font = `500 ${blurbFit.size}px 'Zen Maru Gothic', sans-serif`;
   const blurbStep = blurbFit.size * 1.48;
